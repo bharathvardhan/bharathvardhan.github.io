@@ -122,8 +122,9 @@ a { color: var(--gold); }
   margin: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  background: #2b2b2c;
-  color: #fff;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: var(--text);
   font-size: 0.72rem;
   font-weight: 500;
   line-height: 1.35;
@@ -135,6 +136,43 @@ a { color: var(--gold); }
   margin-top: 2px;
   color: var(--muted);
   font-weight: 400;
+}
+
+.availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.availability-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.about-availability {
+  margin: 0 0 14px;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16); }
+  50% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .availability-dot { animation: none; }
 }
 
 .sidebar-toggle {
