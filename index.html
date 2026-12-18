@@ -107,6 +107,7 @@
         <button class="nav-link" type="button" role="tab" data-tab="resume" aria-selected="false" aria-controls="resume" tabindex="-1">Experience</button>
         <button class="nav-link" type="button" role="tab" data-tab="portfolio" aria-selected="false" aria-controls="portfolio" tabindex="-1">Projects</button>
         <button class="nav-link" type="button" role="tab" data-tab="fde" aria-selected="false" aria-controls="fde" tabindex="-1">FDE Practice</button>
+        <button class="nav-link" type="button" role="tab" data-tab="mlinfra" aria-selected="false" aria-controls="mlinfra" tabindex="-1">AI Infra</button>
         <button class="nav-link" type="button" role="tab" data-tab="contact" aria-selected="false" aria-controls="contact" tabindex="-1">Contact</button>
       </nav>
 
@@ -117,7 +118,7 @@
         <p class="lead">I go beyond writing code. I work with stakeholders to understand real-world problems, translate requirements into technical solutions, build and integrate applications, demonstrate working products, and continuously improve them through user feedback.</p>
         <p class="lead">My experience spans healthcare technology, AI-powered applications, LLM integrations, and full-stack engineering, with a focus on delivering reliable, production-ready solutions.</p>
         <p class="lead">Currently, I'm an AI Engineer at Avega6, building healthcare product features for Progyny, including ambient audio, real-time transcription, and clinical workflows in collaboration with clinicians, product managers, and designers. Previously, I contributed to ClimateGPT at Erasmus.AI, a 0-to-1 AI-powered analytical application integrating LLM APIs, MCP, and 25+ tools.</p>
-        <p class="lead"><a href="#fde" data-jump="fde">See Forward Deployed Engineering in Practice →</a></p>
+        <p class="lead"><a href="#fde" data-jump="fde">See Forward Deployed Engineering in Practice →</a> · <a href="#mlinfra" data-jump="mlinfra">Production AI &amp; ML Infrastructure →</a></p>
 
         <section class="approach" aria-labelledby="approach-title">
           <h3 class="section-title" id="approach-title">How I approach engineering problems</h3>
@@ -380,8 +381,67 @@
           <button class="filter" type="button" data-filter="ai" aria-pressed="false">AI</button>
           <button class="filter" type="button" data-filter="healthcare" aria-pressed="false">Healthcare</button>
           <button class="filter" type="button" data-filter="data" aria-pressed="false">Data</button>
+          <button class="filter" type="button" data-filter="infra" aria-pressed="false">Infra</button>
         </div>
         <div class="projects">
+          <article class="project" id="project-caresignal" data-cat="ai healthcare infra">
+            <button class="project-open" type="button">
+              <span class="cover cover-ai cover-case">
+                <span class="cover-case-label">Architecture case study</span>
+                <em>LLMOps</em>
+                <span class="cover-case-title">CareSignal</span>
+              </span>
+              <span class="project-body">
+                <span class="eyebrow">AI · Healthcare · Hypothetical</span>
+                <strong>CareSignal — Production Clinical RAG Platform</strong>
+                <p>Multi-tenant retrieval, agent orchestration, evaluation, and HITL for clinical document Q&amp;A.</p>
+              </span>
+            </button>
+            <div class="project-more" hidden>
+              <p class="eyebrow">AI · Healthcare · Architecture case study · Hypothetical design</p>
+              <h3>CareSignal — Production Clinical RAG &amp; Agent Platform</h3>
+              <p class="case-study-banner">Hypothetical portfolio architecture — designed to show how I would build production AI infrastructure for a healthcare customer. Not a shipped employer product.</p>
+              <p>CareSignal is a proposed multi-tenant platform that turns clinical documents, visit notes, and referral packets into grounded answers for care coordinators — with retrieval, agent tooling, evaluation gates, human review, and EHR-safe handoff.</p>
+
+              <h4 class="dialog-subhead">Customer problem</h4>
+              <p>Care teams spend hours searching across PDFs, notes, and portal exports to answer operational questions (“Was prior auth submitted?”, “What specialty was requested?”). Generic chatbots hallucinate; pure search lacks workflow. The customer needs a reliable, auditable AI assistant embedded in their intake workflow.</p>
+
+              <h4 class="dialog-subhead">Proposed solution</h4>
+              <ul class="plain">
+                <li><strong>Ingestion plane:</strong> Secure document upload, OCR for scans, chunking with metadata (patient ID hashed, document type, source system), and async workers on queues.</li>
+                <li><strong>Retrieval plane:</strong> Embeddings into a vector store (Pinecone / Weaviate) plus hybrid lexical search (Elasticsearch) for identifiers and codes.</li>
+                <li><strong>Orchestration plane:</strong> LangGraph agent that plans retrieval, calls MCP tools (status APIs, policy lookup), and returns cited answers with source spans.</li>
+                <li><strong>Inference plane:</strong> Primary LLM on AWS Bedrock with latency/cost routing, structured output schemas, and fallback models on failure.</li>
+                <li><strong>Control plane:</strong> Prompt/version registry, feature flags, tenant config, RBAC, and PHI redaction before logs leave the VPC.</li>
+                <li><strong>Evaluation &amp; LLMOps:</strong> Offline golden-set evals (faithfulness, citation coverage), online monitoring (latency, token cost, refusal rate), and regression gates in CI/CD.</li>
+                <li><strong>Human-in-the-loop:</strong> Low-confidence answers enter a reviewer queue; approved answers become labeled feedback for prompt and retrieval tuning.</li>
+                <li><strong>Delivery:</strong> FastAPI microservices, React console, Docker/Kubernetes, Terraform, GitHub Actions CI/CD, and blue/green rollout.</li>
+              </ul>
+
+              <h4 class="dialog-subhead">Architecture (target production path)</h4>
+              <ul class="plain">
+                <li>React console → API gateway → LangGraph orchestrator</li>
+                <li>Orchestrator → Vector DB + Elasticsearch + MCP tools → Bedrock</li>
+                <li>Eval service + tracing → Review queue → PostgreSQL audit + EHR write-back API</li>
+              </ul>
+
+              <h4 class="dialog-subhead">Success metrics I would instrument</h4>
+              <ul class="plain">
+                <li>Answer faithfulness / citation hit rate on a held-out clinical golden set</li>
+                <li>p95 end-to-end latency and cost per resolved query</li>
+                <li>% of answers requiring human edit before acceptance</li>
+                <li>Time-to-resolution for care-coordinator tasks vs. baseline search</li>
+              </ul>
+
+              <ul class="chips">
+                <li>LangGraph</li><li>RAG</li><li>MCP</li><li>Bedrock</li><li>Pinecone</li><li>Weaviate</li><li>Elasticsearch</li><li>FastAPI</li><li>React</li><li>Kubernetes</li><li>LLMOps</li><li>HITL</li>
+              </ul>
+              <p class="project-links">
+                <button type="button" class="btn btn-primary" data-jump="mlinfra" data-scroll="mlinfra-architecture">View infrastructure architecture</button>
+              </p>
+            </div>
+          </article>
+
           <article class="project" data-cat="ai healthcare">
             <button class="project-open" type="button">
               <span class="cover cover-photo">
@@ -961,6 +1021,163 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </section>
+      </article>
+
+      <article class="panel" id="mlinfra" data-panel="mlinfra" role="tabpanel" hidden>
+        <h2 class="panel-title">Production AI &amp; ML Infrastructure</h2>
+        <p class="lead">How I think about shipping LLM features past the demo: retrieval quality, orchestration reliability, evaluation gates, human review, observability, and safe integration into customer workflows.</p>
+
+        <section class="fde-block" id="mlinfra-focus" aria-labelledby="mlinfra-focus-heading">
+          <p class="section-label">01 · Production focus</p>
+          <h3 class="section-title" id="mlinfra-focus-heading">What “production AI” means in practice</h3>
+          <p>Production AI systems fail differently from CRUD apps. Latency spikes, prompt drift, retrieval misses, tool timeouts, and silent quality regressions all need explicit infrastructure — not just a model call in a route handler.</p>
+          <div class="arch-stack-grid">
+            <div class="arch-stack-item">
+              <strong>Data &amp; retrieval</strong>
+              <span>Ingestion, chunking, embeddings, hybrid search, metadata filters, and tenant isolation.</span>
+            </div>
+            <div class="arch-stack-item">
+              <strong>Orchestration</strong>
+              <span>LangGraph / agent workflows, tool calling, MCP integrations, retries, and structured outputs.</span>
+            </div>
+            <div class="arch-stack-item">
+              <strong>Inference</strong>
+              <span>Model routing, Bedrock/API fallbacks, token budgets, caching, and schema validation.</span>
+            </div>
+            <div class="arch-stack-item">
+              <strong>LLMOps</strong>
+              <span>Golden-set evaluation, online monitoring, prompt versioning, cost tracking, and release gates.</span>
+            </div>
+            <div class="arch-stack-item">
+              <strong>Human-in-the-loop</strong>
+              <span>Confidence thresholds, reviewer queues, feedback capture, and audit trails for regulated workflows.</span>
+            </div>
+            <div class="arch-stack-item">
+              <strong>Platform delivery</strong>
+              <span>FastAPI services, React consoles, Docker/Kubernetes, Terraform, CI/CD, and blue/green deploys.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="fde-block" id="mlinfra-architecture" aria-labelledby="mlinfra-arch-heading">
+          <p class="section-label">02 · Concrete architecture example</p>
+          <h3 class="section-title" id="mlinfra-arch-heading">Clinical document Q&amp;A with retrieval, agents, and evaluation</h3>
+          <p class="fde-diagram-caption"><strong>Illustrative production path</strong> for a healthcare document assistant. This is an architecture pattern I would use for a customer PoC → production rollout — not a proprietary employer diagram.</p>
+
+          <div class="infra-layers" role="list" aria-label="Production AI infrastructure layers">
+            <div class="infra-layer" role="listitem">
+              <span class="infra-layer-num">1</span>
+              <div>
+                <strong>Client &amp; workflow</strong>
+                <span>React console for upload, ask, cite, and review. Role-based access for coordinators vs. admins.</span>
+              </div>
+            </div>
+            <div class="infra-layer" role="listitem">
+              <span class="infra-layer-num">2</span>
+              <div>
+                <strong>API &amp; orchestration</strong>
+                <span>FastAPI gateway → LangGraph agent (retrieve → tool call → answer → cite). Timeouts, idempotency keys, and request tracing.</span>
+              </div>
+            </div>
+            <div class="infra-layer" role="listitem">
+              <span class="infra-layer-num">3</span>
+              <div>
+                <strong>Knowledge &amp; tools</strong>
+                <span>Vector store (Pinecone/Weaviate) + Elasticsearch hybrid search + MCP tools for status/policy APIs.</span>
+              </div>
+            </div>
+            <div class="infra-layer" role="listitem">
+              <span class="infra-layer-num">4</span>
+              <div>
+                <strong>Inference &amp; control</strong>
+                <span>AWS Bedrock primary model, structured JSON schemas, prompt registry, tenant config, PHI redaction.</span>
+              </div>
+            </div>
+            <div class="infra-layer" role="listitem">
+              <span class="infra-layer-num">5</span>
+              <div>
+                <strong>Eval, HITL &amp; ops</strong>
+                <span>Offline eval jobs, online quality monitors, low-confidence review queue, PostgreSQL audit log, Kubernetes + CI/CD.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-flow infra-flow" role="img" aria-label="End-to-end production AI architecture flow">
+            <div class="arch-node">React Console</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">FastAPI Gateway</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node accent">LangGraph Agent</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">Hybrid Retrieval</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">MCP Tools</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node accent">Bedrock LLM</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">Eval &amp; Monitor</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">HITL Review</div>
+            <span class="arch-edge" aria-hidden="true">→</span>
+            <div class="arch-node">PostgreSQL / EHR API</div>
+          </div>
+          <p class="arch-ws-note">Hybrid retrieval = vector similarity + lexical search. Answers without citations or below confidence threshold never auto-write to systems of record.</p>
+
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <caption>Concrete component choices for the illustrative architecture</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Example stack</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ingestion</td>
+                  <td>Object storage (S3), OCR workers, chunking with document metadata</td>
+                </tr>
+                <tr>
+                  <td>Retrieval</td>
+                  <td>Pinecone or Weaviate + Elasticsearch hybrid queries</td>
+                </tr>
+                <tr>
+                  <td>Agents / tools</td>
+                  <td>LangGraph, LangChain, MCP tool servers</td>
+                </tr>
+                <tr>
+                  <td>Models</td>
+                  <td>AWS Bedrock (primary) with fallback routing and token budgets</td>
+                </tr>
+                <tr>
+                  <td>Evaluation</td>
+                  <td>Golden-set faithfulness/citation checks in CI; online latency &amp; cost monitors</td>
+                </tr>
+                <tr>
+                  <td>Delivery</td>
+                  <td>Docker, Kubernetes, Terraform, GitHub Actions, blue/green releases</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="fde-block" id="mlinfra-project" aria-labelledby="mlinfra-project-heading">
+          <p class="section-label">03 · Portfolio case study</p>
+          <h3 class="section-title" id="mlinfra-project-heading">CareSignal — hypothetical production design</h3>
+          <p>I packaged this architecture as a portfolio case study so interviewers can see end-to-end thinking: customer workflow → technical design → LLMOps controls → rollout metrics.</p>
+          <div class="demo-card">
+            <div class="demo-card-body">
+              <p class="demo-kicker">Hypothetical · Architecture case study</p>
+              <h4>CareSignal — Production Clinical RAG &amp; Agent Platform</h4>
+              <p>Multi-tenant clinical document Q&amp;A with hybrid retrieval, LangGraph orchestration, Bedrock inference, evaluation gates, and human-in-the-loop review before any EHR handoff.</p>
+              <div class="demo-actions">
+                <button type="button" class="btn btn-primary" data-jump="portfolio" data-filter="infra">Open CareSignal project</button>
+                <button type="button" class="btn btn-ghost" data-jump="mlinfra" data-scroll="mlinfra-architecture">Jump to architecture</button>
+              </div>
+            </div>
           </div>
         </section>
       </article>

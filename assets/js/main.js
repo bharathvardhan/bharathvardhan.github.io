@@ -12,6 +12,7 @@
     const id = location.hash.replace("#", "").split("/")[0];
     if (valid.has(id)) return id;
     if (id.startsWith("fde-")) return "fde";
+    if (id.startsWith("mlinfra-")) return "mlinfra";
     return "about";
   }
 
@@ -36,7 +37,10 @@
   function applyFilter(category) {
     if (!category) return;
     document.querySelectorAll(".filter").forEach((item) => {
-      const on = item.dataset.filter === category || (category === "climategpt" && item.dataset.filter === "ai");
+      const on =
+        item.dataset.filter === category ||
+        (category === "climategpt" && item.dataset.filter === "ai") ||
+        (category === "infra" && item.dataset.filter === "infra");
       item.classList.toggle("active", on);
       item.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -62,6 +66,9 @@
       applyFilter(opts.filter);
       if (opts.filter === "climategpt") {
         window.setTimeout(() => openProjectById("project-climategpt"), 80);
+      }
+      if (opts.filter === "infra") {
+        window.setTimeout(() => openProjectById("project-caresignal"), 80);
       }
     }
     if (opts.scrollId) {
