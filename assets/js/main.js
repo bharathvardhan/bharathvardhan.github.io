@@ -9,8 +9,10 @@
   const dialogBody = document.querySelector("#dialog-body");
 
   function currentId() {
-    const id = location.hash.replace("#", "");
-    return valid.has(id) ? id : "about";
+    const id = location.hash.replace("#", "").split("/")[0];
+    if (valid.has(id)) return id;
+    if (id.startsWith("fde-")) return "fde";
+    return "about";
   }
 
   function show(id, updateHistory) {
@@ -28,6 +30,45 @@
     });
     if (updateHistory && location.hash !== "#" + next) {
       history.pushState(null, "", "#" + next);
+    }
+  }
+
+  function applyFilter(category) {
+    if (!category) return;
+    document.querySelectorAll(".filter").forEach((item) => {
+      const on = item.dataset.filter === category || (category === "climategpt" && item.dataset.filter === "ai");
+      item.classList.toggle("active", on);
+      item.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll(".project").forEach((project) => {
+      const cats = (project.dataset.cat || "").split(/\s+/).filter(Boolean);
+      project.hidden = category !== "all" && !cats.includes(category);
+    });
+  }
+
+  function openProjectById(projectId) {
+    const project = document.getElementById(projectId);
+    if (!project || !dialog || !dialogBody) return;
+    const more = project.querySelector(".project-more");
+    if (!more) return;
+    dialogBody.innerHTML = more.innerHTML;
+    dialog.showModal();
+  }
+
+  function jump(target, options) {
+    const opts = options || {};
+    show(target, true);
+    if (target === "portfolio" && opts.filter) {
+      applyFilter(opts.filter);
+      if (opts.filter === "climategpt") {
+        window.setTimeout(() => openProjectById("project-climategpt"), 80);
+      }
+    }
+    if (opts.scrollId) {
+      window.setTimeout(() => {
+        const el = document.getElementById(opts.scrollId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
     }
   }
 
@@ -51,6 +92,16 @@
     });
   }
 
+  document.addEventListener("click", (event) => {
+    const jumper = event.target.closest("[data-jump]");
+    if (!jumper) return;
+    event.preventDefault();
+    jump(jumper.dataset.jump, {
+      filter: jumper.dataset.filter,
+      scrollId: jumper.dataset.scroll,
+    });
+  });
+
   window.addEventListener("popstate", () => show(currentId(), false));
   show(currentId(), false);
 
@@ -66,16 +117,7 @@
 
   document.querySelectorAll(".filter").forEach((button) => {
     button.addEventListener("click", () => {
-      const category = button.dataset.filter;
-      document.querySelectorAll(".filter").forEach((item) => {
-        const on = item === button;
-        item.classList.toggle("active", on);
-        item.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      document.querySelectorAll(".project").forEach((project) => {
-        const cats = (project.dataset.cat || "").split(/\s+/).filter(Boolean);
-        project.hidden = category !== "all" && !cats.includes(category);
-      });
+      applyFilter(button.dataset.filter);
     });
   });
 
